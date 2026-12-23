@@ -49,6 +49,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await dbContext.Database.MigrateAsync();
+    await SeedData.SeedAsync(dbContext, app.Logger);
     await IdentitySeeder.SeedAsync(
         scope.ServiceProvider,
         app.Configuration);
