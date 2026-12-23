@@ -306,9 +306,11 @@ public class AccountController(
 
         ModelState.AddModelError(
             string.Empty,
-            result.IsNotAllowed
-                ? "Tài khoản chưa được xác nhận email."
-                : "Email hoặc mật khẩu không chính xác.");
+            result.IsLockedOut
+                ? "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên hoặc thử lại sau."
+                : result.IsNotAllowed
+                    ? "Tài khoản chưa được xác nhận email."
+                    : "Email hoặc mật khẩu không chính xác.");
 
         return View(model);
     }
