@@ -69,9 +69,7 @@ public sealed class RolePermissionService(
             return false;
         }
 
-        if ((string.Equals(controllerName, "Account", StringComparison.Ordinal) &&
-             string.Equals(actionName, "Logout", StringComparison.Ordinal)) ||
-            await IsAdminAsync(userId))
+        if (IsAlwaysAllowed(controllerName, actionName) || await IsAdminAsync(userId))
         {
             return true;
         }
@@ -85,6 +83,12 @@ public sealed class RolePermissionService(
                   permission.IsAllowed
             select permission.Id)
             .AnyAsync();
+    }
+
+    public static bool IsAlwaysAllowed(string controllerName, string actionName)
+    {
+        return string.Equals(controllerName, "Account", StringComparison.Ordinal) &&
+               string.Equals(actionName, "Logout", StringComparison.Ordinal);
     }
 
     public static bool IsAllowedByDefault(string? roleName, ControllerActionInfo action)

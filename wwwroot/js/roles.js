@@ -76,6 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const summary = form.querySelector("[data-valmsg-summary='true']");
         if (summary) {
             summary.replaceChildren();
+            summary.classList.remove("validation-summary-valid");
+            summary.classList.add("validation-summary-errors");
         }
         form.querySelectorAll("[data-valmsg-for]").forEach((element) => {
             element.textContent = "";

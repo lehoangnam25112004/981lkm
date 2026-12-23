@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 
@@ -14,6 +15,9 @@ public sealed class ControllerActionCatalog(IActionDescriptorCollectionProvider 
     {
         return actionDescriptors.ActionDescriptors.Items
             .OfType<ControllerActionDescriptor>()
+            .Where(descriptor =>
+                descriptor.EndpointMetadata?.OfType<IAllowAnonymous>().Any() != true &&
+                !RolePermissionService.IsAlwaysAllowed(descriptor.ControllerName, descriptor.ActionName))
             .Select(descriptor => new ControllerActionInfo(
                 descriptor.ControllerName,
                 descriptor.ActionName))

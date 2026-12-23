@@ -144,8 +144,11 @@ public class RoleController(
             .ToListAsync();
         foreach (var permission in permissions)
         {
-            permission.IsAllowed = selectedKeys.Contains(
-                $"{permission.ControllerName}:{permission.ActionName}");
+            var key = $"{permission.ControllerName}:{permission.ActionName}";
+            if (knownActions.ContainsKey(key))
+            {
+                permission.IsAllowed = selectedKeys.Contains(key);
+            }
         }
 
         await dbContext.SaveChangesAsync();
