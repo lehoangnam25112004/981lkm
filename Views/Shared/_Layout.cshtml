@@ -9,11 +9,12 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/_981lkm.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/981lkm.styles.css" asp-append-version="true" />
 </head>
 <body>
     @{
         var canViewHome = await PermissionService.IsAllowedAsync(User, "Home", "Index");
+        var canViewPhongTro = await PermissionService.IsAllowedAsync(User, "PhongTro", "Index");
         var canViewUsers = await PermissionService.IsAllowedAsync(User, "User", "Index");
         var canViewRoles = await PermissionService.IsAllowedAsync(User, "Role", "Index");
     }
@@ -35,6 +36,12 @@
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            @if (canViewPhongTro)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="PhongTro" asp-action="Index">Phòng trọ</a>
+                                </li>
+                            }
                             @if (canViewUsers)
                             {
                                 <li class="nav-item">

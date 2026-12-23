@@ -1,0 +1,75 @@
+@model PhongTroListViewModel
+
+<div class="table-responsive" data-current-page="@Model.CurrentPage">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Mã phòng</th>
+                <th scope="col">Tên phòng</th>
+                <th scope="col">Diện tích (m²)</th>
+                <th scope="col">Giá thuê/tháng</th>
+                <th scope="col">Trạng thái thuê</th>
+                <th scope="col">Số hóa đơn</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy phòng trọ phù hợp.</td></tr>
+            }
+            else
+            {
+                @foreach (var room in Model.Items)
+                {
+                    <tr>
+                        <td>@room.MaPhong</td>
+                        <td>@room.TenPhong</td>
+                        <td>@room.DienTich.ToString("N2")</td>
+                        <td>@room.GiaThueThang.ToString("N2")</td>
+                        <td>
+                            <span class="badge @(room.TrangThaiThue ? "text-bg-success" : "text-bg-secondary")">
+                                @(room.TrangThaiThue ? "Đã cho thuê" : "Còn trống")
+                            </span>
+                        </td>
+                        <td>@room.SoHoaDon</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Thao tác phòng @room.MaPhong">
+                                <a class="btn btn-outline-secondary" href="@Url.Action("Details", "PhongTro", new { id = room.MaPhong })"
+                                   data-modal-url="@Url.Action("Details", "PhongTro", new { id = room.MaPhong })">Chi tiết</a>
+                                <a class="btn btn-outline-primary" href="@Url.Action("Edit", "PhongTro", new { id = room.MaPhong })"
+                                   data-modal-url="@Url.Action("Edit", "PhongTro", new { id = room.MaPhong })">Sửa</a>
+                                <a class="btn btn-outline-danger" href="@Url.Action("Delete", "PhongTro", new { id = room.MaPhong })"
+                                   data-modal-url="@Url.Action("Delete", "PhongTro", new { id = room.MaPhong })">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <small class="text-muted">Tổng số: @Model.TotalItems</small>
+    <nav aria-label="Phân trang phòng trọ">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Url.Action("Table", "PhongTro", new { searchTerm = Model.SearchTerm, trangThaiThue = Model.TrangThaiThue, page = Model.CurrentPage - 1 })"
+                   data-page="@(Model.CurrentPage - 1)">Trang trước</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : string.Empty)"
+                    aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)">
+                    <a class="page-link" href="@Url.Action("Table", "PhongTro", new { searchTerm = Model.SearchTerm, trangThaiThue = Model.TrangThaiThue, page = pageNumber })"
+                       data-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Url.Action("Table", "PhongTro", new { searchTerm = Model.SearchTerm, trangThaiThue = Model.TrangThaiThue, page = Model.CurrentPage + 1 })"
+                   data-page="@(Model.CurrentPage + 1)">Trang sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>

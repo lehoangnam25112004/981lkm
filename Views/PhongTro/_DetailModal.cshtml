@@ -1,0 +1,25 @@
+@model PhongTroRowViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="roomDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="roomDetailTitle">Chi tiết phòng trọ</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã phòng</dt><dd class="col-sm-7">@Model.MaPhong</dd>
+                    <dt class="col-sm-5">Tên phòng</dt><dd class="col-sm-7">@Model.TenPhong</dd>
+                    <dt class="col-sm-5">Diện tích (m²)</dt><dd class="col-sm-7">@Model.DienTich.ToString("N2")</dd>
+                    <dt class="col-sm-5">Giá thuê/tháng</dt><dd class="col-sm-7">@Model.GiaThueThang.ToString("N2")</dd>
+                    <dt class="col-sm-5">Trạng thái thuê</dt><dd class="col-sm-7">@(Model.TrangThaiThue ? "Đã cho thuê" : "Còn trống")</dd>
+                    <dt class="col-sm-5">Số hóa đơn</dt><dd class="col-sm-7">@Model.SoHoaDon</dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

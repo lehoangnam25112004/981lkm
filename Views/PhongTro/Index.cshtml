@@ -1,0 +1,44 @@
+@model PhongTroListViewModel
+@{
+    ViewData["Title"] = "Quản lý phòng trọ";
+}
+
+<section id="room-management" data-table-url="@Url.Action("Table", "PhongTro")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý phòng trọ</h1>
+            <p class="text-muted mb-0">Tìm kiếm, theo dõi và quản lý thông tin phòng trọ.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create", "PhongTro")">Thêm phòng</button>
+    </div>
+
+    <form id="room-search-form" class="row g-2 mb-3" role="search">
+        <div class="col-sm-6 col-md-4">
+            <label for="room-search" class="visually-hidden">Tìm phòng trọ</label>
+            <input id="room-search" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                   type="search" placeholder="Tìm theo mã hoặc tên phòng..." />
+        </div>
+        <div class="col-sm-4 col-md-3">
+            <label for="room-status" class="visually-hidden">Trạng thái thuê</label>
+            <select id="room-status" asp-for="TrangThaiThue" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="true">Đã cho thuê</option>
+                <option value="false">Còn trống</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <div id="room-operation-message" class="alert d-none" role="alert"></div>
+    <div id="room-table-container">
+        <partial name="_PhongTroTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/phong-tro.js" asp-append-version="true"></script>
+}
