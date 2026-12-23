@@ -1,0 +1,25 @@
+@model HoaDonTienPhongRowViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="deleteInvoiceTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="HoaDonTienPhong" asp-action="DeleteConfirmed" asp-route-id="@Model.MaHoaDon" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="deleteInvoiceTitle">Xóa hóa đơn tiền phòng</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div data-valmsg-summary="true" class="text-danger mb-3"></div>
+                    <p>Bạn có chắc muốn xóa hóa đơn <strong>@Model.MaHoaDon</strong>
+                       của phòng <strong>@Model.TenPhong</strong> tháng @Model.ThangThu.ToString("MM/yyyy") không?</p>
+                    <p class="text-danger mb-0">Thao tác này không thể hoàn tác.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xóa hóa đơn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

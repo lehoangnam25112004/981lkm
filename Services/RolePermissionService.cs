@@ -104,6 +104,7 @@ public sealed class RolePermissionService(
         {
             ("Home", "Index" or "Privacy" or "Error") => true,
             ("PhongTro", "Index" or "Table" or "Create" or "Details" or "Edit" or "Delete" or "DeleteConfirmed") => true,
+            ("HoaDonTienPhong", "Index" or "Table" or "Create" or "Details" or "Edit" or "Delete" or "DeleteConfirmed") => true,
             ("Account", "Logout") => true,
             _ => false
         };

@@ -3,7 +3,8 @@
     ViewData["Title"] = "Quản lý phòng trọ";
 }
 
-<section id="room-management" data-table-url="@Url.Action("Table", "PhongTro")">
+<section id="room-management" data-crud-prefix="room" data-filter-param="trangThaiThue"
+         data-entity-label="phòng trọ" data-table-url="@Url.Action("Table", "PhongTro")">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
             <h1 class="h2 mb-1">Quản lý phòng trọ</h1>
@@ -19,8 +20,8 @@
                    type="search" placeholder="Tìm theo mã hoặc tên phòng..." />
         </div>
         <div class="col-sm-4 col-md-3">
-            <label for="room-status" class="visually-hidden">Trạng thái thuê</label>
-            <select id="room-status" asp-for="TrangThaiThue" class="form-select">
+            <label for="room-filter" class="visually-hidden">Trạng thái thuê</label>
+            <select id="room-filter" asp-for="TrangThaiThue" class="form-select">
                 <option value="">Tất cả trạng thái</option>
                 <option value="true">Đã cho thuê</option>
                 <option value="false">Còn trống</option>
@@ -40,5 +41,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/phong-tro.js" asp-append-version="true"></script>
+    <script src="~/js/modal-crud.js" asp-append-version="true"></script>
 }

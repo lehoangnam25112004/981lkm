@@ -1,0 +1,71 @@
+@model HoaDonTienPhongListViewModel
+
+<div class="table-responsive" data-current-page="@Model.CurrentPage">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Mã hóa đơn</th>
+                <th scope="col">Người đại diện thuê</th>
+                <th scope="col">Tháng thu</th>
+                <th scope="col">Tiền điện nước</th>
+                <th scope="col">Tổng tiền</th>
+                <th scope="col">Phòng trọ</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy hóa đơn phù hợp.</td></tr>
+            }
+            else
+            {
+                @foreach (var invoice in Model.Items)
+                {
+                    <tr>
+                        <td>@invoice.MaHoaDon</td>
+                        <td>@invoice.TenNguoiDaiDienThue</td>
+                        <td>@invoice.ThangThu.ToString("MM/yyyy")</td>
+                        <td>@invoice.TienDienNuoc.ToString("N2")</td>
+                        <td>@invoice.TongTien.ToString("N2")</td>
+                        <td>@invoice.MaPhong - @invoice.TenPhong</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Thao tác hóa đơn @invoice.MaHoaDon">
+                                <a class="btn btn-outline-secondary" href="@Url.Action("Details", "HoaDonTienPhong", new { id = invoice.MaHoaDon })"
+                                   data-modal-url="@Url.Action("Details", "HoaDonTienPhong", new { id = invoice.MaHoaDon })">Chi tiết</a>
+                                <a class="btn btn-outline-primary" href="@Url.Action("Edit", "HoaDonTienPhong", new { id = invoice.MaHoaDon })"
+                                   data-modal-url="@Url.Action("Edit", "HoaDonTienPhong", new { id = invoice.MaHoaDon })">Sửa</a>
+                                <a class="btn btn-outline-danger" href="@Url.Action("Delete", "HoaDonTienPhong", new { id = invoice.MaHoaDon })"
+                                   data-modal-url="@Url.Action("Delete", "HoaDonTienPhong", new { id = invoice.MaHoaDon })">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <small class="text-muted">Tổng số: @Model.TotalItems</small>
+    <nav aria-label="Phân trang hóa đơn">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Url.Action("Table", "HoaDonTienPhong", new { searchTerm = Model.SearchTerm, maPhong = Model.MaPhong, page = Model.CurrentPage - 1 })"
+                   data-page="@(Model.CurrentPage - 1)">Trang trước</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : string.Empty)"
+                    aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)">
+                    <a class="page-link" href="@Url.Action("Table", "HoaDonTienPhong", new { searchTerm = Model.SearchTerm, maPhong = Model.MaPhong, page = pageNumber })"
+                       data-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Url.Action("Table", "HoaDonTienPhong", new { searchTerm = Model.SearchTerm, maPhong = Model.MaPhong, page = Model.CurrentPage + 1 })"
+                   data-page="@(Model.CurrentPage + 1)">Trang sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>

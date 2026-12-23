@@ -1,0 +1,25 @@
+@model HoaDonTienPhongRowViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="invoiceDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="invoiceDetailTitle">Chi tiết hóa đơn tiền phòng</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã hóa đơn</dt><dd class="col-sm-7">@Model.MaHoaDon</dd>
+                    <dt class="col-sm-5">Người đại diện thuê</dt><dd class="col-sm-7">@Model.TenNguoiDaiDienThue</dd>
+                    <dt class="col-sm-5">Tháng thu</dt><dd class="col-sm-7">@Model.ThangThu.ToString("MM/yyyy")</dd>
+                    <dt class="col-sm-5">Tiền điện nước</dt><dd class="col-sm-7">@Model.TienDienNuoc.ToString("N2")</dd>
+                    <dt class="col-sm-5">Tổng tiền</dt><dd class="col-sm-7">@Model.TongTien.ToString("N2")</dd>
+                    <dt class="col-sm-5">Phòng trọ</dt><dd class="col-sm-7">@Model.MaPhong - @Model.TenPhong</dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

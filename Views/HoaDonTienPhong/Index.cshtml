@@ -1,0 +1,43 @@
+@model HoaDonTienPhongListViewModel
+@{
+    ViewData["Title"] = "Quản lý hóa đơn tiền phòng";
+}
+
+<section id="invoice-management" data-crud-prefix="invoice" data-filter-param="maPhong"
+         data-entity-label="hóa đơn tiền phòng" data-table-url="@Url.Action("Table", "HoaDonTienPhong")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý hóa đơn tiền phòng</h1>
+            <p class="text-muted mb-0">Tìm kiếm, lọc và quản lý hóa đơn theo phòng trọ.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create", "HoaDonTienPhong")">Thêm hóa đơn</button>
+    </div>
+
+    <form id="invoice-search-form" class="row g-2 mb-3" role="search">
+        <div class="col-sm-6 col-md-4">
+            <label for="invoice-search" class="visually-hidden">Tìm hóa đơn</label>
+            <input id="invoice-search" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                   type="search" placeholder="Tìm theo mã, người thuê hoặc phòng..." />
+        </div>
+        <div class="col-sm-4 col-md-3">
+            <label for="invoice-filter" class="visually-hidden">Lọc theo phòng trọ</label>
+            <select id="invoice-filter" asp-for="MaPhong" asp-items="Model.PhongOptions" class="form-select">
+                <option value="">Tất cả phòng trọ</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <div id="invoice-operation-message" class="alert d-none" role="alert"></div>
+    <div id="invoice-table-container">
+        <partial name="_HoaDonTienPhongTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/modal-crud.js" asp-append-version="true"></script>
+}

@@ -1,15 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const root = document.getElementById("room-management");
+    const root = document.querySelector("[data-crud-prefix]");
     if (!root) {
         return;
     }
 
-    const searchForm = document.getElementById("room-search-form");
-    const searchInput = document.getElementById("room-search");
-    const statusInput = document.getElementById("room-status");
-    const tableContainer = document.getElementById("room-table-container");
+    const prefix = root.dataset.crudPrefix;
+    const entityLabel = root.dataset.entityLabel;
+    const searchForm = document.getElementById(`${prefix}-search-form`);
+    const searchInput = document.getElementById(`${prefix}-search`);
+    const filterInput = document.getElementById(`${prefix}-filter`);
+    const tableContainer = document.getElementById(`${prefix}-table-container`);
     const modalPlaceholder = document.getElementById("modal-placeholder");
-    const message = document.getElementById("room-operation-message");
+    const message = document.getElementById(`${prefix}-operation-message`);
     let currentPage = Number(tableContainer.querySelector("[data-current-page]")?.dataset.currentPage || 1);
     let latestTableRequest = 0;
 
@@ -28,8 +30,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const requestNumber = ++latestTableRequest;
         const url = new URL(root.dataset.tableUrl, window.location.origin);
         url.searchParams.set("searchTerm", searchInput.value.trim());
-        if (statusInput.value) {
-            url.searchParams.set("trangThaiThue", statusInput.value);
+        if (filterInput.value) {
+            url.searchParams.set(root.dataset.filterParam, filterInput.value);
         }
         url.searchParams.set("page", String(page));
 
@@ -41,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         if (!response.ok) {
-            throw new Error("Không thể tải danh sách phòng trọ.");
+            throw new Error(`Không thể tải danh sách ${entityLabel}.`);
         }
 
         tableContainer.innerHTML = html;
@@ -55,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
             headers: { "X-Requested-With": "XMLHttpRequest" }
         });
         if (!response.ok) {
-            throw new Error("Không thể tải nội dung thao tác phòng trọ.");
+            throw new Error(`Không thể tải nội dung thao tác ${entityLabel}.`);
         }
 
         modalPlaceholder.innerHTML = await response.text();
@@ -83,13 +85,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 modalPlaceholder.replaceChildren();
                 throw new Error("Không thể khởi tạo kiểm tra dữ liệu.");
             }
-            form.addEventListener("input", (event) => {
+            const revalidateField = (event) => {
                 const field = event.target;
-                if (field instanceof HTMLInputElement &&
+                if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement) &&
                     Object.prototype.hasOwnProperty.call(validator.submitted, field.name)) {
                     validator.element(field);
                 }
-            });
+            };
+            form.addEventListener("input", revalidateField);
+            form.addEventListener("change", revalidateField);
             validator.settings.submitHandler = (validatedForm, event) => {
                 event.preventDefault();
                 void submitForm(validatedForm);
@@ -174,10 +178,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const modalElement = form.closest(".modal");
             bootstrap.Modal.getInstance(modalElement)?.hide();
-            showMessage(result.message || "Đã cập nhật phòng trọ.", false);
+            showMessage(result.message || `Đã cập nhật ${entityLabel}.`, false);
             await loadTable(currentPage);
         } catch (error) {
-            const text = error.message || "Đã xảy ra lỗi khi thao tác với phòng trọ.";
+            const text = error.message || `Đã xảy ra lỗi khi thao tác với ${entityLabel}.`;
             const summary = form.querySelector("[data-valmsg-summary='true']");
             if (summary && !summary.textContent.trim()) {
                 summary.textContent = text;
@@ -200,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    statusInput.addEventListener("change", () => searchForm.requestSubmit());
+    filterInput.addEventListener("change", () => searchForm.requestSubmit());
 
     tableContainer.addEventListener("click", async (event) => {
         const target = event.target instanceof Element ? event.target.closest("a") : null;
