@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
             headers: { "X-Requested-With": "XMLHttpRequest" }
         });
         if (!response.ok) {
-            throw new Error("Không thể tải hộp thoại gán vai trò.");
+            throw new Error("Không thể tải hộp thoại người dùng.");
         }
 
         modalPlaceholder.innerHTML = await response.text();
@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (window.jQuery?.validator?.unobtrusive) {
                 window.jQuery.validator.unobtrusive.parse(form);
             }
-            form.addEventListener("submit", submitRolesForm);
+            form.addEventListener("submit", submitModalForm);
         }
 
         bootstrap.Modal.getOrCreateInstance(modalElement).show();
@@ -76,6 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const summary = form.querySelector("[data-valmsg-summary='true']");
         if (summary) {
             summary.replaceChildren();
+            summary.classList.remove("validation-summary-valid");
+            summary.classList.add("validation-summary-errors");
         }
 
         for (const [field, messages] of Object.entries(errors || {})) {
@@ -101,9 +103,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function submitRolesForm(event) {
+    async function submitModalForm(event) {
         event.preventDefault();
         const form = event.currentTarget;
+        const isLockForm = form.classList.contains("user-lock-form");
         const submitButton = form.querySelector("button[type='submit']");
         if (submitButton) {
             submitButton.disabled = true;
@@ -120,42 +123,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (response.status === 400 && result.errors) {
                     showValidationErrors(form, result.errors);
                 }
-                throw new Error(result.message || "Không thể cập nhật vai trò người dùng.");
+                throw new Error(result.message || "Không thể cập nhật người dùng.");
             }
 
             bootstrap.Modal.getInstance(form.closest(".modal"))?.hide();
-            showMessage(result.message || "Đã cập nhật vai trò người dùng.", false);
+            showMessage(result.message || "Đã cập nhật người dùng.", false);
             await loadTable(currentPage);
         } catch (error) {
-            showMessage(error.message || "Đã xảy ra lỗi khi cập nhật vai trò.", true);
-        } finally {
-            if (submitButton) {
-                submitButton.disabled = false;
-            }
-        }
-    }
-
-    async function submitLockForm(form) {
-        const submitButton = form.querySelector("button[type='submit']");
-        if (submitButton) {
-            submitButton.disabled = true;
-        }
-
-        try {
-            const response = await fetch(form.action, {
-                method: "POST",
-                body: new FormData(form),
-                headers: { "X-Requested-With": "XMLHttpRequest" }
-            });
-            const result = await readResult(response);
-            if (!response.ok) {
-                throw new Error(result.message || "Không thể cập nhật trạng thái tài khoản.");
-            }
-
-            showMessage(result.message || "Đã cập nhật trạng thái tài khoản.", false);
-            await loadTable(currentPage);
-        } catch (error) {
-            showMessage(error.message || "Đã xảy ra lỗi khi cập nhật tài khoản.", true);
+            showMessage(error.message || (isLockForm
+                ? "Đã xảy ra lỗi khi cập nhật tài khoản."
+                : "Đã xảy ra lỗi khi cập nhật vai trò."), true);
         } finally {
             if (submitButton) {
                 submitButton.disabled = false;
@@ -173,17 +150,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    tableContainer.addEventListener("submit", (event) => {
-        const form = event.target instanceof Element ? event.target.closest(".user-lock-form") : null;
-        if (!form) {
-            return;
-        }
-        event.preventDefault();
-        submitLockForm(form);
-    });
-
     tableContainer.addEventListener("click", async (event) => {
-        const target = event.target instanceof Element ? event.target.closest("a") : null;
+        const target = event.target instanceof Element ? event.target.closest("a, button[data-modal-url]") : null;
         if (!target) {
             return;
         }

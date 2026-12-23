@@ -167,17 +167,57 @@ public class UserController(
         return Ok(new { message = "Đã cập nhật vai trò người dùng." });
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetLockout(string id, bool isLocked)
+    [HttpGet]
+    public async Task<IActionResult> SetLockout(string id)
     {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return BadRequest();
+        }
+
         var user = await userManager.FindByIdAsync(id);
         if (user is null)
         {
             return NotFound();
         }
 
-        if (isLocked)
+        return PartialView("_LockoutModal", new UserRowViewModel
+        {
+            Id = user.Id,
+            Email = user.Email ?? user.UserName ?? string.Empty,
+            IsLocked = IsLocked(user),
+            IsCurrentUser = user.Id == userManager.GetUserId(User),
+            Roles = (await userManager.GetRolesAsync(user)).ToArray()
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetLockout(string id, bool? isLocked)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            ModelState.AddModelError(nameof(id), "Vui lòng chọn tài khoản.");
+        }
+
+        if (!isLocked.HasValue)
+        {
+            ModelState.AddModelError(nameof(isLocked), "Vui lòng chọn trạng thái tài khoản hợp lệ.");
+            return ValidationFailure("Không thể cập nhật trạng thái tài khoản.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return ValidationFailure("Không thể cập nhật trạng thái tài khoản.");
+        }
+
+        var user = await userManager.FindByIdAsync(id);
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        if (isLocked.Value)
         {
             if (user.Id == userManager.GetUserId(User))
             {
@@ -186,42 +226,52 @@ public class UserController(
 
             if (await userManager.IsInRoleAsync(user, "Admin"))
             {
-                var administrators = await userManager.GetUsersInRoleAsync("Admin");
-                var hasAnotherAvailableAdmin = administrators.Any(administrator =>
-                    administrator.Id != user.Id && !IsLocked(administrator));
-                if (!hasAnotherAvailableAdmin)
-                {
-                    return RequestFailure("Không thể khóa tài khoản Admin cuối cùng đang hoạt động.");
-                }
+                return RequestFailure("Không thể khóa tài khoản quản trị hệ thống.");
             }
         }
 
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         if (!user.LockoutEnabled)
         {
             var enableResult = await userManager.SetLockoutEnabledAsync(user, true);
             if (!enableResult.Succeeded)
             {
+                await transaction.RollbackAsync();
                 AddIdentityErrors(enableResult);
                 return ValidationFailure("Không thể cập nhật trạng thái tài khoản.");
             }
         }
 
-        var lockoutEnd = isLocked ? DateTimeOffset.UtcNow.AddYears(100) : (DateTimeOffset?)null;
+        var lockoutEnd = isLocked.Value ? DateTimeOffset.UtcNow.AddYears(100) : (DateTimeOffset?)null;
         var lockoutResult = await userManager.SetLockoutEndDateAsync(user, lockoutEnd);
         if (!lockoutResult.Succeeded)
         {
+            await transaction.RollbackAsync();
             AddIdentityErrors(lockoutResult);
             return ValidationFailure("Không thể cập nhật trạng thái tài khoản.");
+        }
+
+        if (!isLocked.Value)
+        {
+            var resetResult = await userManager.ResetAccessFailedCountAsync(user);
+            if (!resetResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                AddIdentityErrors(resetResult);
+                return ValidationFailure("Không thể cập nhật trạng thái tài khoản.");
+            }
         }
 
         var stampResult = await userManager.UpdateSecurityStampAsync(user);
         if (!stampResult.Succeeded)
         {
+            await transaction.RollbackAsync();
             AddIdentityErrors(stampResult);
             return ValidationFailure("Không thể cập nhật trạng thái tài khoản.");
         }
 
-        return Ok(new { message = isLocked ? "Đã khóa tài khoản." : "Đã mở khóa tài khoản." });
+        await transaction.CommitAsync();
+        return Ok(new { message = isLocked.Value ? "Đã khóa tài khoản." : "Đã mở khóa tài khoản." });
     }
 
     private async Task<UserListViewModel> BuildListAsync(string? searchTerm, int page)
@@ -249,7 +299,8 @@ public class UserController(
                 UserName = user.UserName ?? string.Empty,
                 EmailConfirmed = user.EmailConfirmed,
                 LockoutEnd = user.LockoutEnd,
-                IsLocked = user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow,
+                IsLocked = user.LockoutEnabled && user.LockoutEnd.HasValue &&
+                           user.LockoutEnd.Value > DateTimeOffset.UtcNow,
                 IsCurrentUser = user.Id == userManager.GetUserId(User)
             })
             .ToListAsync();
@@ -284,7 +335,7 @@ public class UserController(
 
     private static bool IsLocked(ApplicationUser user)
     {
-        return user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow;
+        return user.LockoutEnabled && user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow;
     }
 
     private void AddIdentityErrors(IdentityResult result)

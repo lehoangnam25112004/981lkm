@@ -1,0 +1,32 @@
+@model UserRowViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="lockoutUserTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="SetLockout" method="post" class="user-lock-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="isLocked" value="@(!Model.IsLocked ? "true" : "false")" />
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="lockoutUserTitle">@(Model.IsLocked ? "Mở khóa tài khoản" : "Khóa tài khoản")</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-danger mb-3 validation-summary-valid" data-valmsg-summary="true"></div>
+                    <p>Bạn có chắc muốn @(Model.IsLocked ? "mở khóa" : "khóa") tài khoản <strong>@Model.Email</strong>?</p>
+                    @if (Model.IsCurrentUser || (!Model.IsLocked && Model.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase)))
+                    {
+                        <div class="alert alert-warning mb-0">Không thể khóa tài khoản đang đăng nhập hoặc tài khoản quản trị hệ thống.</div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn @(Model.IsLocked ? "btn-success" : "btn-danger")"
+                            disabled="@(Model.IsCurrentUser || (!Model.IsLocked && Model.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase)))">
+                        @(Model.IsLocked ? "Mở khóa" : "Khóa")
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

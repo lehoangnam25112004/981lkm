@@ -65,15 +65,11 @@
                                 <a class="btn btn-outline-primary btn-sm"
                                    href="@Url.Action("AssignRoles", "User", new { id = user.Id })"
                                    data-modal-url="@Url.Action("AssignRoles", "User", new { id = user.Id })">Gán vai trò</a>
-                                <form asp-action="SetLockout" method="post" class="user-lock-form">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@user.Id" />
-                                    <input type="hidden" name="isLocked" value="@(!user.IsLocked)" />
-                                    <button type="submit" class="btn btn-sm @(user.IsLocked ? "btn-outline-success" : "btn-outline-danger")"
-                                            disabled="@user.IsCurrentUser">
-                                        @(user.IsLocked ? "Mở khóa" : "Khóa")
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-sm @(user.IsLocked ? "btn-outline-success" : "btn-outline-danger")"
+                                        data-modal-url="@Url.Action("SetLockout", "User", new { id = user.Id })"
+                                        disabled="@(user.IsCurrentUser || (!user.IsLocked && user.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase)))">
+                                    @(user.IsLocked ? "Mở khóa" : "Khóa")
+                                </button>
                             </div>
                         </td>
                     </tr>
