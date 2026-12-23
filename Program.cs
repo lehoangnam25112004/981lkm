@@ -38,6 +38,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero);
 
 builder.Services.AddScoped<IAuthEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<InvoiceExcelImportService>();
 builder.Services.AddSingleton<AppBaseUrlResolver>();
 
 builder.Services.ConfigureApplicationCookie(options =>

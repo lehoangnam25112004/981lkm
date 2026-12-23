@@ -1,6 +1,8 @@
 @model HoaDonTienPhongListViewModel
+@inject _981lkm.Services.RolePermissionService PermissionService
 @{
     ViewData["Title"] = "Quản lý hóa đơn tiền phòng";
+    var canImport = await PermissionService.IsAllowedAsync(User, "Import", "Index");
 }
 
 <section id="invoice-management" data-crud-prefix="invoice" data-filter-param="maPhong"
@@ -10,7 +12,13 @@
             <h1 class="h2 mb-1">Quản lý hóa đơn tiền phòng</h1>
             <p class="text-muted mb-0">Tìm kiếm, lọc và quản lý hóa đơn theo phòng trọ.</p>
         </div>
-        <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create", "HoaDonTienPhong")">Thêm hóa đơn</button>
+        <div class="d-flex flex-wrap gap-2">
+            @if (canImport)
+            {
+                <a class="btn btn-outline-primary" asp-controller="Import" asp-action="Index">Nhập Excel</a>
+            }
+            <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create", "HoaDonTienPhong")">Thêm hóa đơn</button>
+        </div>
     </div>
 
     <form id="invoice-search-form" class="row g-2 mb-3" role="search">

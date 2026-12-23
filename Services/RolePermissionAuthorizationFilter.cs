@@ -43,7 +43,26 @@ public sealed class RolePermissionAuthorizationFilter(RolePermissionService perm
                 actionDescriptor.ControllerName,
                 actionDescriptor.ActionName))
         {
-            context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
+            var request = context.HttpContext.Request;
+            var isAjax = request.Headers.XRequestedWith == "XMLHttpRequest";
+            if (!isAjax && HttpMethods.IsGet(request.Method) && request.Path == "/" &&
+                actionDescriptor.ControllerName == "Home" && actionDescriptor.ActionName == "Index")
+            {
+                var landingController = await permissionService.GetLandingControllerAsync(user);
+                if (landingController is not null)
+                {
+                    context.Result = new RedirectToActionResult("Index", landingController, null);
+                    return;
+                }
+            }
+
+            context.Result = isAjax
+                ? new StatusCodeResult(StatusCodes.Status403Forbidden)
+                : new ViewResult
+                {
+                    ViewName = "~/Views/Account/AccessDenied.cshtml",
+                    StatusCode = StatusCodes.Status403Forbidden
+                };
             return;
         }
 

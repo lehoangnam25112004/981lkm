@@ -1,4 +1,5 @@
 using System.Text.Encodings.Web;
+using System.Security.Claims;
 using _981lkm.Data;
 using _981lkm.Models;
 using _981lkm.Services;
@@ -15,7 +16,8 @@ public class AccountController(
     UserManager<ApplicationUser> userManager,
     ApplicationDbContext dbContext,
     IAuthEmailSender emailSender,
-    AppBaseUrlResolver baseUrlResolver) : Controller
+    AppBaseUrlResolver baseUrlResolver,
+    RolePermissionService permissionService) : Controller
 {
     [HttpGet]
     [AllowAnonymous]
@@ -268,11 +270,11 @@ public class AccountController(
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Home");
+            return await RedirectToAvailablePageAsync(User);
         }
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -296,12 +298,23 @@ public class AccountController(
 
         if (result.Succeeded)
         {
-            if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+            if (!string.IsNullOrWhiteSpace(model.ReturnUrl) &&
+                model.ReturnUrl != "/" &&
+                Url.IsLocalUrl(model.ReturnUrl))
             {
                 return LocalRedirect(model.ReturnUrl);
             }
 
-            return RedirectToAction("Index", "Home");
+            var user = await userManager.FindByNameAsync(model.Email);
+            if (user is null)
+            {
+                await signInManager.SignOutAsync();
+                ModelState.AddModelError(string.Empty, "Không tìm thấy tài khoản. Vui lòng đăng nhập lại.");
+                return View(model);
+            }
+
+            var principal = await signInManager.CreateUserPrincipalAsync(user);
+            return await RedirectToAvailablePageAsync(principal);
         }
 
         ModelState.AddModelError(
@@ -365,5 +378,13 @@ public class AccountController(
     public IActionResult AccessDenied()
     {
         return View();
+    }
+
+    private async Task<IActionResult> RedirectToAvailablePageAsync(ClaimsPrincipal principal)
+    {
+        var controller = await permissionService.GetLandingControllerAsync(principal);
+        return controller is null
+            ? RedirectToAction(nameof(AccessDenied))
+            : RedirectToAction("Index", controller);
     }
 }

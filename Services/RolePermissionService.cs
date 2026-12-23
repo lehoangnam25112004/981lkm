@@ -85,6 +85,20 @@ public sealed class RolePermissionService(
             .AnyAsync();
     }
 
+    public async Task<string?> GetLandingControllerAsync(ClaimsPrincipal principal)
+    {
+        var controllers = new[] { "Home", "PhongTro", "HoaDonTienPhong", "User", "Role", "Import" };
+        foreach (var controller in controllers)
+        {
+            if (await IsAllowedAsync(principal, controller, "Index"))
+            {
+                return controller;
+            }
+        }
+
+        return null;
+    }
+
     public static bool IsAlwaysAllowed(string controllerName, string actionName)
     {
         return string.Equals(controllerName, "Account", StringComparison.Ordinal) &&
